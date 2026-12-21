@@ -226,6 +226,76 @@ export function CreatePostModal({
   const [liveGame, setLiveGame] = useState('Call of Duty: Mobile');
   const [liveGoal, setLiveGoal] = useState('هدف البث');
   const [liveNotice, setLiveNotice] = useState<string | null>(null);
+  const [showLegacyEditor, setShowLegacyEditor] = useState(false);
+  const [templateFilter, setTemplateFilter] = useState<'all' | 'ai' | 'monthly' | 'friends' | 'single'>('all');
+  const [templateQuery, setTemplateQuery] = useState('');
+  const [drafts, setDrafts] = useState<Array<{ id: string; title: string; caption: string; soundTitle: string; mediaType: VisualMediaType; mediaUrl?: string }>>(() => {
+    try {
+      const raw = localStorage.getItem('nabd_create_drafts_v1');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [showDraftsSheet, setShowDraftsSheet] = useState(false);
+  const [toolMessage, setToolMessage] = useState<string | null>(null);
+  const hubFileInputRef = useRef<HTMLInputElement | null>(null);
+  const imageToolInputRef = useRef<HTMLInputElement | null>(null);
+
+  const persistDrafts = (next: typeof drafts) => {
+    setDrafts(next);
+    try { localStorage.setItem('nabd_create_drafts_v1', JSON.stringify(next.slice(0, 12))); } catch {}
+  };
+  const saveCurrentDraft = () => {
+    const item = {
+      id: String(Date.now()),
+      title: (caption || soundTitle || 'مسودة جديدة').slice(0, 32),
+      caption,
+      soundTitle,
+      mediaType,
+      mediaUrl,
+    };
+    persistDrafts([item, ...drafts]);
+    setToolMessage('تم حفظ المسودة محليًا.');
+  };
+  const applyCanvasEffect = async (file: File, mode: 'enhance' | 'bg-cut') => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej(); });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.min(img.width || 720, 1080);
+    canvas.height = Math.min(img.height || 1280, 1920);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.filter = mode === 'enhance' ? 'contrast(1.15) saturate(1.22) brightness(1.05)' : 'contrast(1.35) brightness(1.08)';
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    if (mode === 'bg-cut') {
+      const grad = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.45, canvas.width * 0.18, canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.65);
+      grad.addColorStop(0, 'rgba(0,0,0,0)');
+      grad.addColorStop(1, 'rgba(10,12,16,0.82)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    const outUrl = canvas.toDataURL('image/jpeg', 0.9);
+    URL.revokeObjectURL(url);
+    setMediaType('image');
+    setMediaUrl(outUrl);
+    setToolMessage(mode === 'enhance' ? 'تم تطبيق تعديل الصورة على Canvas.' : 'تم تطبيق قص/عزل الخلفية محليًا.');
+    setShowLegacyEditor(true);
+  };
+  const CREATE_TEMPLATES = [
+    { id: 't1', title: 'Transisi keren', tag: 'ai', count: '1.9M فيديو', caption: 'انتقال سينمائي سريع #ترند', sound: 'إيقاع إلكتروني' },
+    { id: 't2', title: 'transition', tag: 'single', count: '29.2K فيديو', caption: 'لقطة واحدة بإضاءة درامية', sound: 'أجواء هادئة' },
+    { id: 't3', title: 'ملخص الشهر', tag: 'monthly', count: '84K فيديو', caption: 'أجمل لحظات الشهر في مقطع واحد', sound: 'لو-فاي دافئ' },
+    { id: 't4', title: 'شلة الأصدقاء', tag: 'friends', count: '140K فيديو', caption: 'جلسة أصدقاء لا تُنسى', sound: 'أكوستيك ناعم' },
+  ] as const;
+  const filteredTemplates = CREATE_TEMPLATES.filter((t) => {
+    const matchesTag = templateFilter === 'all' || t.tag === templateFilter;
+    const q = templateQuery.trim().toLowerCase();
+    const matchesQ = !q || t.title.toLowerCase().includes(q) || t.caption.toLowerCase().includes(q);
+    return matchesTag && matchesQ;
+  });
 
   if (!isOpen) return null;
 
@@ -1028,7 +1098,7 @@ export function CreatePostModal({
               </div>
               <button
                 type="button"
-                onClick={() => setStudioTab('create')}
+                onClick={() => { setStudioTab('create'); setShowLegacyEditor(false); }}
                 className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white"
               >
                 الإبداع
