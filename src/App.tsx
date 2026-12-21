@@ -3068,6 +3068,12 @@ export default function App() {
           setPresetSound(null);
         }}
         onPublish={handlePublishPost}
+        onStartLive={(input) => {
+          const roomId = handleStartOwnLive(input);
+          setIsCreateOpen(false);
+          setActiveSection('live');
+          return roomId;
+        }}
       />
 
       <CreateStoryModal
