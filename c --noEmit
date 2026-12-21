@@ -1,0 +1,40 @@
+[1mdiff --git a/src/components/MobileNav.tsx b/src/components/MobileNav.tsx[m
+[1mindex 817f034..d3db141 100644[m
+[1m--- a/src/components/MobileNav.tsx[m
+[1m+++ b/src/components/MobileNav.tsx[m
+[36m@@ -138,13 +138,13 @@[m [mexport function MobileBottomBar({[m
+ [m
+       <button[m
+         type="button"[m
+[31m-        onClick={() => onNavigate('live')}[m
+[32m+[m[32m        onClick={() => onNavigate('following')}[m
+         className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${[m
+[31m-          activeSection === 'live' ? 'text-white' : 'text-slate-400'[m
+[32m+[m[32m          activeSection === 'following' ? 'text-white' : 'text-slate-400'[m
+         }`}[m
+       >[m
+[31m-        <Radio className={`h-5 w-5 ${activeSection === 'live' ? 'text-[#FF2D55]' : ''}`} />[m
+[31m-        <span>{t('liveShort')}</span>[m
+[32m+[m[32m        <Radio className={`h-5 w-5 ${activeSection === 'following' ? 'text-[#FF2D55]' : ''}`} />[m
+[32m+[m[32m        <span>{t('navFollowing')}</span>[m
+       </button>[m
+ [m
+       <div className="flex items-center justify-center">[m
+[36m@@ -160,13 +160,13 @@[m [mexport function MobileBottomBar({[m
+ [m
+       <button[m
+         type="button"[m
+[31m-        onClick={() => onNavigate('clubs')}[m
+[32m+[m[32m        onClick={() => onNavigate('inbox')}[m
+         className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${[m
+[31m-          activeSection === 'clubs' ? 'text-white' : 'text-slate-400'[m
+[32m+[m[32m          activeSection === 'inbox' ? 'text-white' : 'text-slate-400'[m
+         }`}[m
+       >[m
+[31m-        <MessagesSquare className={`h-5 w-5 ${activeSection === 'clubs' ? 'text-[#FF2D55]' : ''}`} />[m
+[31m-        <span>{t('clubsShort')}</span>[m
+[32m+[m[32m        <MessagesSquare className={`h-5 w-5 ${activeSection === 'inbox' ? 'text-[#FF2D55]' : ''}`} />[m
+[32m+[m[32m        <span>{t('navInbox')}</span>[m
+       </button>[m
+ [m
+       <button[m

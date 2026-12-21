@@ -138,13 +138,13 @@ export function MobileBottomBar({
 
       <button
         type="button"
-        onClick={() => onNavigate('live')}
+        onClick={() => onNavigate('following')}
         className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-          activeSection === 'live' ? 'text-white' : 'text-slate-400'
+          activeSection === 'following' ? 'text-white' : 'text-slate-400'
         }`}
       >
-        <Radio className={`h-5 w-5 ${activeSection === 'live' ? 'text-[#FF2D55]' : ''}`} />
-        <span>{t('liveShort')}</span>
+        <Radio className={`h-5 w-5 ${activeSection === 'following' ? 'text-[#FF2D55]' : ''}`} />
+        <span>{t('navFollowing')}</span>
       </button>
 
       <div className="flex items-center justify-center">
@@ -160,13 +160,13 @@ export function MobileBottomBar({
 
       <button
         type="button"
-        onClick={() => onNavigate('clubs')}
+        onClick={() => onNavigate('inbox')}
         className={`flex min-h-[44px] flex-col items-center justify-center gap-0.5 text-[10px] font-medium ${
-          activeSection === 'clubs' ? 'text-white' : 'text-slate-400'
+          activeSection === 'inbox' ? 'text-white' : 'text-slate-400'
         }`}
       >
-        <MessagesSquare className={`h-5 w-5 ${activeSection === 'clubs' ? 'text-[#FF2D55]' : ''}`} />
-        <span>{t('clubsShort')}</span>
+        <MessagesSquare className={`h-5 w-5 ${activeSection === 'inbox' ? 'text-[#FF2D55]' : ''}`} />
+        <span>{t('navInbox')}</span>
       </button>
 
       <button

@@ -458,7 +458,8 @@ export async function handleReviewOrder(req: ApiRequest, res: ApiResponse): Prom
     authUser?.email || 'demo_admin'
   );
   if (!result.ok) {
-    sendJson(res, result.status, { error: result.error });
+    const errRes = result as { status?: number; error?: string };
+    sendJson(res, errRes.status ?? 400, { error: errRes.error ?? "Request failed" });
     return;
   }
 
@@ -567,7 +568,8 @@ export async function handleCreatePayout(req: ApiRequest, res: ApiResponse): Pro
   });
 
   if (!result.ok) {
-    sendJson(res, result.status, { error: result.error });
+    const errRes = result as { status?: number; error?: string };
+    sendJson(res, errRes.status ?? 400, { error: errRes.error ?? "Request failed" });
     return;
   }
 
@@ -718,7 +720,8 @@ export async function handleTransitionPayout(req: ApiRequest, res: ApiResponse):
   });
 
   if (!result.ok) {
-    sendJson(res, result.status, { error: result.error });
+    const errRes = result as { status?: number; error?: string };
+    sendJson(res, errRes.status ?? 400, { error: errRes.error ?? "Request failed" });
     return;
   }
 
@@ -824,7 +827,8 @@ export async function handlePaymobWebhook(req: ApiRequest, res: ApiResponse): Pr
       success,
     });
     if (!result.ok) {
-      sendJson(res, result.status, { error: result.error });
+      const errRes = result as { status?: number; error?: string };
+    sendJson(res, errRes.status ?? 400, { error: errRes.error ?? "Request failed" });
       return;
     }
     sendJson(res, 200, {

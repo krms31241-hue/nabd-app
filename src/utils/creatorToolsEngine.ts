@@ -378,7 +378,7 @@ export function buildPromoteCampaign(input: {
   if (input.paymentMethod === 'etisalat_cash_manual') {
     const phoneCheck = maskEtisalatPhone(input.etisalatWallet ?? '');
     if (!phoneCheck.ok) {
-      return { ok: false, error: phoneCheck.error };
+      return { ok: false, error: (phoneCheck as { error?: string }).error ?? 'رقم المحفظة غير صحيح' };
     }
     const cleanReceipt = (input.receiptRef ?? '').trim();
     if (!/^[a-zA-Z0-9_-]{4,40}$/.test(cleanReceipt)) {

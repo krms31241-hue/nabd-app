@@ -194,7 +194,7 @@ export function PromoteView({
     });
 
     if (!result.ok) {
-      setFormFeedback({ type: 'err', msg: result.error });
+      setFormFeedback({ type: 'err', msg: (result as { error?: string }).error ?? 'تعذر إنشاء الحملة' });
       return;
     }
 

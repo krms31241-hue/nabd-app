@@ -633,7 +633,7 @@ export async function uploadMedia(
   if (!options.skipValidation) {
     const check = await validateMediaFile(blob, normType);
     if (!check.ok) {
-      throw new Error(check.error);
+      throw new Error((check as { error?: string }).error ?? 'فشل التحقق من ملف الفيديو');
     }
     kind = check.kind;
     durationSeconds = check.durationSeconds;

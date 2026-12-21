@@ -423,7 +423,7 @@ export async function uploadOriginalAudioTrack(params: {
   if (!preCheck.ok || preCheck.kind !== 'audio') {
     throw new Error(
       !preCheck.ok
-        ? preCheck.error
+        ? ((preCheck as { error?: string }).error ?? 'ملف صوت غير مدعوم')
         : 'اختر ملف صوت مدعوم (MP3, WAV, OGG, M4A, AAC).'
     );
   }
@@ -435,7 +435,7 @@ export async function uploadOriginalAudioTrack(params: {
     durationSeconds: probedDuration,
   });
   if (!fullCheck.ok) {
-    throw new Error(fullCheck.error);
+    throw new Error((fullCheck as { error?: string }).error ?? 'فشل التحقق من ملف الصوت');
   }
 
   const uploaded = await uploadMedia(params.file, fullCheck.normalizedMime, {
