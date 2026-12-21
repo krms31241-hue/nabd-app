@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Room, Track } from 'livekit-client';
+import { connectLiveRoom } from '../lib/livekitClient';
 import {
   Camera,
   ChevronDown,
@@ -256,6 +258,143 @@ export function LiveView({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [activeRoom?.chatMessages.length]);
+
+  const liveRoomRef = useRef<Room | null>(null);
+  const remoteVideoContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!activeRoom?.id || !currentUser?.id) return;
+
+    let cancelled = false;
+    const isHost = Boolean(isHostingSelf) || activeRoom.hostId === currentUser.id;
+    const mode: 'camera' | 'gaming' | 'audio' =
+      activeRoom.mode === 'audio' || activeRoom.mode === 'gaming' ? activeRoom.mode : 'camera';
+
+    (async () => {
+      try {
+        const room = await connectLiveRoom({
+          roomName: activeRoom.id,
+          identity: currentUser.id,
+          role: isHost ? 'host' : 'viewer',
+          mode,
+          callbacks: {
+            onRemoteVideoTrack: (track) => {
+              if (!remoteVideoContainerRef.current) return;
+              remoteVideoContainerRef.current.innerHTML = '';
+              const el = track.attach();
+              el.className = 'h-full w-full object-cover';
+              remoteVideoContainerRef.current.appendChild(el);
+            },
+            onRemoteTrackUnsubscribed: () => {
+              if (remoteVideoContainerRef.current) {
+                remoteVideoContainerRef.current.innerHTML = '';
+              }
+            },
+          },
+        });
+
+        if (cancelled) {
+          await room.disconnect();
+          return;
+        }
+
+        const localCam = room.localParticipant.getTrackPublication(Track.Source.Camera)?.videoTrack;
+        if (isHost && localCam && remoteVideoContainerRef.current) {
+          remoteVideoContainerRef.current.innerHTML = '';
+          const el = localCam.attach();
+          el.className = 'h-full w-full object-cover';
+          remoteVideoContainerRef.current.appendChild(el);
+        }
+
+        liveRoomRef.current = room;
+      } catch (err) {
+        if (cancelled) return;
+        const msg = err instanceof Error ? err.message : 'تعذر الاتصال بمحرك البث الحي';
+        setFeedback({ type: 'err', msg });
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      const currentRoom = liveRoomRef.current;
+      liveRoomRef.current = null;
+      if (currentRoom) {
+        void currentRoom.disconnect();
+      }
+    };
+  }, [activeRoom?.id, activeRoom?.hostId, activeRoom?.mode, currentUser?.id, isHostingSelf, setFeedback]);
+
+  const [isMicMuted, setIsMicMuted] = useState(false);
+  const [isCamOff, setIsCamOff] = useState(false);
+  const [facingMode, setFacingMode] = useState<'user' | 'environment'>('user');
+
+  const handleToggleMic = async () => {
+    const nextMuted = !isMicMuted;
+    setIsMicMuted(nextMuted);
+    cameraStream?.getAudioTracks().forEach((t) => {
+      t.enabled = !nextMuted;
+    });
+    const room = liveRoomRef.current;
+    if (room) {
+      await room.localParticipant.setMicrophoneEnabled(!nextMuted).catch(() => {});
+    }
+    setFeedback({ type: 'ok', msg: nextMuted ? 'تم كتم المايك' : 'تم تشغيل المايك' });
+  };
+
+  const handleToggleCamera = async () => {
+    const nextOff = !isCamOff;
+    setIsCamOff(nextOff);
+    cameraStream?.getVideoTracks().forEach((t) => {
+      t.enabled = !nextOff;
+    });
+    const room = liveRoomRef.current;
+    if (room) {
+      await room.localParticipant.setCameraEnabled(!nextOff).catch(() => {});
+    }
+    setFeedback({ type: 'ok', msg: nextOff ? 'تم إيقاف الكاميرا' : 'تم تشغيل الكاميرا' });
+  };
+
+  const handleFlipCamera = async () => {
+    const nextFacing: 'user' | 'environment' = facingMode === 'user' ? 'environment' : 'user';
+    setFacingMode(nextFacing);
+    setIsCamOff(false);
+    try {
+      const nextStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: nextFacing } },
+        audio: !isMicMuted,
+      });
+      cameraStream?.getTracks().forEach((t) => t.stop());
+      setCameraStream(nextStream);
+      const room = liveRoomRef.current;
+      if (room) {
+        await room.localParticipant.setCameraEnabled(false).catch(() => {});
+        await room.localParticipant.setCameraEnabled(true).catch(() => {});
+      }
+      setFeedback({
+        type: 'ok',
+        msg: nextFacing === 'environment' ? 'تم القلب للكاميرا الخلفية' : 'تم القلب للكاميرا الأمامية',
+      });
+    } catch {
+      setFeedback({ type: 'err', msg: 'تعذر قلب الكاميرا على هذا الجهاز' });
+    }
+  };
+
+  const handleExitLive = async () => {
+    cameraStream?.getTracks().forEach((t) => t.stop());
+    screenStream?.getTracks().forEach((t) => t.stop());
+    setCameraStream(null);
+    setScreenStream(null);
+    setIsHostingSelf(false);
+    const room = liveRoomRef.current;
+    liveRoomRef.current = null;
+    if (remoteVideoContainerRef.current) {
+      remoteVideoContainerRef.current.innerHTML = '';
+    }
+    if (room) {
+      await room.disconnect().catch(() => {});
+    }
+    setActiveDrawer('none');
+  };
 
   if (!activeRoom) return null;
 
