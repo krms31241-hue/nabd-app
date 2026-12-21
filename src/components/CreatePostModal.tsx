@@ -552,6 +552,253 @@ export function CreatePostModal({
           </button>
         </div>
 
+        {studioTab === 'create' && !showLegacyEditor && (
+          <div
+            dir="rtl"
+            data-testid="tiktok-create-hub"
+            className="flex flex-1 flex-col gap-4 overflow-y-auto bg-[#06070A] px-4 pt-3 pb-24 text-white"
+          >
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="إغلاق"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-base"
+              >
+                ✕
+              </button>
+              <h2 className="text-base font-extrabold tracking-wide">CREATE</h2>
+              <button
+                type="button"
+                onClick={() => setShowLegacyEditor(true)}
+                className="rounded-full bg-[#FF2D55] px-3 py-1 text-xs font-bold text-white"
+              >
+                المحرر الكامل
+              </button>
+            </div>
+
+            <input
+              ref={hubMediaInputRef}
+              type="file"
+              accept="video/*,image/*"
+              className="hidden"
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                setMediaType(file.type.startsWith('video/') ? 'video' : 'image');
+                setMediaUrl(URL.createObjectURL(file));
+                setShowLegacyEditor(true);
+              }}
+            />
+            <input
+              ref={hubBgCutRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                void processCanvasImage(file, 'bg-cut');
+              }}
+            />
+            <input
+              ref={hubImageToolRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                void processCanvasImage(file, 'enhance');
+              }}
+            />
+
+            <div className="grid grid-cols-5 gap-2 text-center text-[11px]">
+              <button
+                type="button"
+                onClick={() => hubBgCutRef.current?.click()}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-2 hover:bg-white/10"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">✂</span>
+                <span>قص الخلفية</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCaption((prev) => prev || 'بورتريه AI Self — إضاءة استوديو');
+                  setMediaType('kinetic');
+                  setShowLegacyEditor(true);
+                }}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-2 hover:bg-white/10"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10 font-bold">AI</span>
+                <span>AI Self</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCaption((prev) => prev || 'شرح سريع خطوة بخطوة:\n1. الفكرة\n2. التنفيذ\n3. النتيجة');
+                  setShowLegacyEditor(true);
+                }}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-2 hover:bg-white/10"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">≡</span>
+                <span>الشرح</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSoundTitle('إيقاع إلكتروني');
+                  setMediaType('kinetic');
+                  setCaption((prev) => prev || 'مونتاج AutoCut تلقائي بإيقاع متزامن');
+                  setShowLegacyEditor(true);
+                }}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-2 hover:bg-white/10"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">🎬</span>
+                <span>AutoCut</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => hubImageToolRef.current?.click()}
+                className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 p-2 hover:bg-white/10"
+              >
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10">✎</span>
+                <span>تعديل الصور</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowDraftsPanel((v) => !v)}
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-white/10 bg-[#181A20] p-4 text-xs font-bold"
+              >
+                <span>📁</span>
+                <span>المسودات ({createDrafts.length})</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => hubMediaInputRef.current?.click()}
+                className="col-span-2 flex flex-col items-center justify-center gap-1 rounded-2xl bg-gradient-to-r from-[#FF2D55] to-[#FF6B81] p-4 text-sm font-extrabold text-white"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/30">+</span>
+                <span>فيديو جديد</span>
+              </button>
+            </div>
+
+            {hubStatus && (
+              <div className="flex items-center justify-between rounded-xl bg-white/10 px-3 py-2 text-xs text-amber-200">
+                <span>{hubStatus}</span>
+                <button type="button" onClick={saveDraftItem} className="font-bold underline">
+                  حفظ مسودة
+                </button>
+              </div>
+            )}
+
+            {showDraftsPanel && (
+              <div className="space-y-2 rounded-2xl border border-white/15 bg-[#12141C] p-3">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span>المسودات المحفوظة</span>
+                  <button type="button" onClick={saveDraftItem} className="text-[#FF2D55]">
+                    + حفظ الحالية
+                  </button>
+                </div>
+                {createDrafts.length === 0 ? (
+                  <p className="text-xs text-white/60">لا توجد مسودات محفوظة بعد.</p>
+                ) : (
+                  createDrafts.map((d) => (
+                    <div key={d.id} className="flex items-center justify-between rounded-xl bg-black/40 px-3 py-2 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCaption(d.caption);
+                          setSoundTitle(d.soundTitle);
+                          setMediaType(d.mediaType);
+                          setMediaUrl(d.mediaUrl);
+                          setShowDraftsPanel(false);
+                          setShowLegacyEditor(true);
+                        }}
+                        className="max-w-[75%] truncate text-right font-semibold text-white"
+                      >
+                        {d.title}
+                      </button>
+                      <button type="button" onClick={() => removeDraftItem(d.id)} className="text-rose-400">
+                        حذف
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-extrabold">القوالب</h3>
+                <input
+                  type="text"
+                  value={templateSearch}
+                  onChange={(e) => setTemplateSearch(e.target.value)}
+                  placeholder="بحث..."
+                  className="w-32 rounded-full bg-white/10 px-3 py-1 text-xs text-white outline-none"
+                />
+              </div>
+
+              <div className="flex gap-2 overflow-x-auto pb-1 text-xs whitespace-nowrap">
+                {[
+                  { id: 'all', label: 'الكل' },
+                  { id: 'ai', label: 'الذكاء الاصطناعي' },
+                  { id: 'monthly', label: 'ملخص شهري' },
+                  { id: 'friends', label: 'الأصدقاء' },
+                  { id: 'single', label: 'مقطع واحد' },
+                ].map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setTemplateCategory(cat.id as typeof templateCategory)}
+                    className={
+                      templateCategory === cat.id
+                        ? 'rounded-full bg-white px-3 py-1 font-bold text-black'
+                        : 'rounded-full bg-white/10 px-3 py-1 text-white/75'
+                    }
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {CREATE_TEMPLATES.filter((t) => {
+                  const okTag = templateCategory === 'all' || t.tag === templateCategory;
+                  const q = templateSearch.trim().toLowerCase();
+                  const okQ = !q || t.title.toLowerCase().includes(q) || t.caption.toLowerCase().includes(q);
+                  return okTag && okQ;
+                }).map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => {
+                      setCaption(tpl.caption);
+                      setSoundTitle(tpl.sound);
+                      setMediaType('kinetic');
+                      setShowLegacyEditor(true);
+                    }}
+                    className="flex h-32 flex-col justify-between rounded-2xl border border-white/10 bg-gradient-to-b from-white/10 to-black/80 p-3.5 text-right hover:border-[#FF2D55]"
+                  >
+                    <span className="w-fit rounded-md bg-black/50 px-2 py-0.5 text-[10px] text-amber-300">
+                      {tpl.count}
+                    </span>
+                    <div>
+                      <div className="text-sm font-extrabold text-white">{tpl.title}</div>
+                      <div className="truncate text-[11px] text-white/65">{tpl.sound}</div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+        {(studioTab !== 'create' || showLegacyEditor) && (
         <form
           onSubmit={handleSubmit}
           className="grid flex-1 gap-6 overflow-y-auto p-6 md:grid-cols-[240px_1fr]"
@@ -1042,6 +1289,7 @@ export function CreatePostModal({
             </div>
           </div>
         </form>
+        )}
       </div>
 
       <SoundLibraryModal
