@@ -1204,7 +1204,7 @@ export function CreatePostModal({
               <button
                 type="button"
                 onClick={() => setStudioTab('create')}
-                className={studioTab === 'create' ? 'text-white underline underline-offset-8 decoration-[#FF2D55]' : 'text-white/60'}
+                className={'text-white/60 hover:text-white'}
               >
                 الإبداع
               </button>
