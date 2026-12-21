@@ -564,15 +564,10 @@ export function LiveView({
         // Fallback gracefully to kinetic canvas stage
       }
     } else if (launchMode === 'gaming') {
-      try {
-        if (navigator.mediaDevices?.getDisplayMedia) {
-          const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-          stream.getVideoTracks()[0]?.addEventListener('ended', () => setScreenStream(null));
-          setScreenStream(stream);
-        }
-      } catch {
-        // Fallback gracefully to gaming cockpit backdrop
-      }
+      setFeedback({
+        type: 'ok',
+        msg: 'تم تشغيل بث الألعاب على خلفية التفاعلات — يمكنك تفعيل مشاركة الشاشة من داخل الغرفة إذا كان متصفحك يدعمها.',
+      });
     }
   };
 
