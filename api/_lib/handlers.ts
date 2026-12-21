@@ -838,6 +838,49 @@ export async function handlePaymobWebhook(req: ApiRequest, res: ApiResponse): Pr
   sendJson(res, 200, { ok: true });
 }
 
+async function uploadBufferToCloudinary(
+  buffer: Buffer,
+  fileName: string,
+  isAudioOrVideo: boolean
+): Promise<string | null> {
+  const cloudName = (process.env.CLOUDINARY_CLOUD_NAME ?? '').trim();
+  const apiKey = (process.env.CLOUDINARY_API_KEY ?? '').trim();
+  const apiSecret = (process.env.CLOUDINARY_API_SECRET ?? '').trim();
+
+  if (!cloudName || !apiKey || !apiSecret) {
+    return null;
+  }
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = 'nabd-media';
+  const paramsToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
+  const signature = crypto.createHash('sha1').update(paramsToSign).digest('hex');
+
+  const formData = new FormData();
+  const blob = new Blob([new Uint8Array(buffer)]);
+  formData.append('file', blob, fileName);
+  formData.append('api_key', apiKey);
+  formData.append('timestamp', String(timestamp));
+  formData.append('signature', signature);
+  formData.append('folder', folder);
+
+  const resourceType = isAudioOrVideo ? 'auto' : 'image';
+  const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`;
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const errText = await response.text().catch(() => '');
+    throw new Error(`Cloudinary upload failed (${response.status}): ${errText}`);
+  }
+
+  const data = (await response.json()) as { secure_url?: string };
+  return data.secure_url ?? null;
+}
+
 export async function handleMediaUpload(req: ApiRequest, res: ApiResponse): Promise<void> {
   if (!applyCorsHeaders(req, res)) return;
   if (!allowMethod(req, res, ['POST'])) return;
@@ -848,10 +891,15 @@ export async function handleMediaUpload(req: ApiRequest, res: ApiResponse): Prom
     return;
   }
 
-  if (!isLocalMediaAllowed()) {
+  const hasCloudinary =
+    Boolean((process.env.CLOUDINARY_CLOUD_NAME ?? '').trim()) &&
+    Boolean((process.env.CLOUDINARY_API_KEY ?? '').trim()) &&
+    Boolean((process.env.CLOUDINARY_API_SECRET ?? '').trim());
+
+  if (!hasCloudinary && !isLocalMediaAllowed()) {
     sendJson(res, 503, {
       error:
-        'الرفع على القرص المحلي معطّل في بيئة الإنتاج. فعّل Cloudinary أو Cloudflare R2 عبر متغيرات البيئة.',
+        'الرفع على القرص المحلي معطّل في بيئة الإنتاج. فعّل Cloudinary عبر متغيرات البيئة.',
     });
     return;
   }
@@ -885,9 +933,28 @@ export async function handleMediaUpload(req: ApiRequest, res: ApiResponse): Prom
     return;
   }
 
+  const fileName = `${crypto.randomUUID()}.${ext}`;
+  const isVideoOrAudio = contentType.startsWith('video/') || isAudioUpload;
+
+  if (hasCloudinary) {
+    try {
+      const cloudUrl = await uploadBufferToCloudinary(rawBody, fileName, isVideoOrAudio);
+      if (cloudUrl) {
+        sendJson(res, 200, {
+          ok: true,
+          mediaUrl: cloudUrl,
+        });
+        return;
+      }
+    } catch (err) {
+      console.error('Cloudinary upload error:', err);
+      sendJson(res, 502, { error: 'تعذر رفع الملف إلى Cloudinary.' });
+      return;
+    }
+  }
+
   const mediaDir = getLocalMediaDir();
   fs.mkdirSync(mediaDir, { recursive: true });
-  const fileName = `${crypto.randomUUID()}.${ext}`;
   const targetPath = path.resolve(mediaDir, fileName);
   if (!targetPath.startsWith(mediaDir + path.sep)) {
     sendJson(res, 400, { error: 'مسار غير صالح.' });
