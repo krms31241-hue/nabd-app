@@ -1,0 +1,6 @@
+{
+  "name": "نبض — منصة الفيديو والتواصل الاجتماعي",
+  "description": "منصة تواصل اجتماعي عربية وعالمية متكاملة لمشاركة المقاطع القصيرة، القصص التفاعلية، البث الإبداعي، واكتشاف المحتوى.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

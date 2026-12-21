@@ -1,0 +1,34 @@
+{
+  "name": "نبض | Nabd — منصة الفيديو والبث المباشر",
+  "short_name": "نبض Nabd",
+  "description": "منصة نبض للتواصل الاجتماعي ومقاطع الفيديو القصيرة والبث المباشر واقتصاد المبدعين 70/30 صافي.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0C10",
+  "theme_color": "#FF2D55",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["social", "entertainment", "video"],
+  "icons": [
+    {
+      "src": "/assets/aistudio/logo_46006908.webp",
+      "sizes": "176x176",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/logo_46006908.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/logo_46006908.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,461 @@
+{
+  "entities": {
+    "PublicUser": {
+      "title": "PublicUser",
+      "description": "Public creator profile summary without PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[a-zA-Z0-9_]+$" },
+        "avatarUrl": { "type": "string", "maxLength": 512 },
+        "avatarMonogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "avatarAccent": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "bio": { "type": "string", "maxLength": 200 },
+        "isVerified": { "type": "boolean" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "totalLikesCount": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "handle", "avatarMonogram", "avatarAccent", "bio", "isVerified", "followersCount", "followingCount", "totalLikesCount", "visibility", "createdAt", "updatedAt"]
+    },
+    "PrivateWallet": {
+      "title": "PrivateWallet",
+      "description": "Owner-only wallet coins, 70/30 net earnings, and masked transaction summaries.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerCoins": { "type": "number" },
+        "creatorEarningsCoins": { "type": "number" },
+        "creatorWithdrawnCoins": { "type": "number" },
+        "platformFeesCoins": { "type": "number" },
+        "lastDailyClaimDate": { "type": "string", "maxLength": 20 },
+        "transactions": { "type": "array" },
+        "payouts": { "type": "array" },
+        "topUpOrders": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "viewerCoins", "creatorEarningsCoins", "creatorWithdrawnCoins", "platformFeesCoins", "transactions", "payouts", "updatedAt"]
+    },
+    "UserCollection": {
+      "title": "UserCollection",
+      "description": "Owner-only saved post folder.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "postIds": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "name", "postIds", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Activity notification belonging to a single user.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["like", "comment", "follow", "repost", "gift"] },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "actorHandle": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "actorMonogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "targetPostId": { "type": "string", "maxLength": 128 },
+        "snippet": { "type": "string", "maxLength": 200 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "actorUid", "type", "actorName", "actorHandle", "actorMonogram", "isRead", "createdAt"]
+    },
+    "ReelPost": {
+      "title": "ReelPost",
+      "description": "Public short-form video/image/kinetic reel post.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "creatorHandle": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "creatorMonogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "creatorAccent": { "type": "string", "maxLength": 32 },
+        "creatorAvatarUrl": { "type": "string", "maxLength": 512 },
+        "creatorVerified": { "type": "boolean" },
+        "caption": { "type": "string", "minLength": 3, "maxLength": 280 },
+        "subtitleText": { "type": "string", "maxLength": 280 },
+        "category": { "type": "string", "enum": ["سفر", "طعام", "سيارات", "أزياء", "تقنية", "موسيقى"] },
+        "hashtags": { "type": "array" },
+        "soundTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "soundMood": { "type": "string", "enum": ["ambient", "lofi", "electronic", "acoustic"] },
+        "mediaType": { "type": "string", "enum": ["image", "video", "kinetic"] },
+        "mediaUrl": { "type": "string", "maxLength": 512 },
+        "kineticTheme": { "type": "string", "enum": ["aurora", "pulse", "prism", "noir"] },
+        "visualFilter": {
+          "type": "string",
+          "enum": ["none", "beauty", "golden", "warm", "cool", "dreamy", "retro", "cyber", "noir", "vivid"]
+        },
+        "filterIntensity": { "type": "number" },
+        "arLens": {
+          "type": "string",
+          "enum": ["none", "puppy", "cat", "sunglasses", "crown", "butterfly", "blush_hearts", "neon_visor", "sparkles", "retro_vhs"]
+        },
+        "lensScale": { "type": "number" },
+        "lensOffsetY": { "type": "number" },
+        "playbackSpeed": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "duetFromPostId": { "type": "string", "maxLength": 128 },
+        "duetCreatorHandle": { "type": "string", "maxLength": 32 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "bookmarksCount": { "type": "number" },
+        "sharesCount": { "type": "number" },
+        "viewsCount": { "type": "number" },
+        "giftsReceivedCoins": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "creatorName", "creatorHandle", "creatorMonogram", "creatorAccent", "creatorVerified", "caption", "category", "hashtags", "soundTitle", "soundMood", "mediaType", "durationSeconds", "likesCount", "commentsCount", "bookmarksCount", "sharesCount", "viewsCount", "giftsReceivedCoins", "visibility", "createdAt", "updatedAt"]
+    },
+    "PostComment": {
+      "title": "PostComment",
+      "description": "Comment inside a public reel.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "authorHandle": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "authorMonogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 512 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "likesCount": { "type": "number" },
+        "isPinned": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "authorId", "authorName", "authorHandle", "authorMonogram", "text", "likesCount", "isPinned", "visibility", "createdAt", "updatedAt"]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24-hour public creator story.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "creatorMonogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "creatorAccent": { "type": "string", "maxLength": 32 },
+        "creatorAvatarUrl": { "type": "string", "maxLength": 512 },
+        "headline": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "caption": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "mediaUrl": { "type": "string", "maxLength": 512 },
+        "kineticTheme": { "type": "string", "enum": ["aurora", "pulse", "prism", "noir"] },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "creatorName", "creatorMonogram", "creatorAccent", "headline", "caption", "visibility", "createdAt"]
+    },
+    "LiveRoom": {
+      "title": "LiveRoom",
+      "description": "Live broadcast and PK battle room.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["سفر", "طعام", "سيارات", "أزياء", "تقنية", "موسيقى"] },
+        "hostId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "hostAvatarUrl": { "type": "string", "maxLength": 512 },
+        "opponentId": { "type": "string", "maxLength": 128 },
+        "opponentName": { "type": "string", "maxLength": 60 },
+        "opponentMediaUrl": { "type": "string", "maxLength": 512 },
+        "isPkBattle": { "type": "boolean" },
+        "hostScore": { "type": "number" },
+        "opponentScore": { "type": "number" },
+        "pkSecondsRemaining": { "type": "number" },
+        "viewerCount": { "type": "number" },
+        "kineticTheme": { "type": "string", "enum": ["aurora", "pulse", "prism", "noir"] },
+        "mode": { "type": "string", "enum": ["camera", "audio", "gaming"] },
+        "gameTitle": { "type": "string", "maxLength": 80 },
+        "resolutionLabel": { "type": "string", "maxLength": 40 },
+        "audioTopic": { "type": "string", "maxLength": 120 },
+        "audioSeats": { "type": "array" },
+        "mediaUrl": { "type": "string", "maxLength": 512 },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "hostId", "hostName", "isPkBattle", "hostScore", "opponentScore", "pkSecondsRemaining", "viewerCount", "kineticTheme", "visibility", "createdAt", "updatedAt"]
+    },
+    "LiveRoomMessage": {
+      "title": "LiveRoomMessage",
+      "description": "Message or gift alert inside a live room.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "isGiftEvent": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "text", "isGiftEvent", "visibility", "createdAt"]
+    },
+    "FollowEdge": {
+      "title": "FollowEdge",
+      "description": "Owner-only follow relationship edge backing creator follower counters.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "targetUid", "createdAt"]
+    },
+    "LiveSupporter": {
+      "title": "LiveSupporter",
+      "description": "Per-user cumulative live gift total for real-time Top 3 Supporters leaderboard.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "totalCoins": { "type": "number" },
+        "giftCount": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "totalCoins", "giftCount", "visibility", "updatedAt"]
+    },
+    "ClubPost": {
+      "title": "ClubPost",
+      "description": "Creator club community discussion or poll.",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "creatorHandle": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "creatorMonogram": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "creatorAccent": { "type": "string", "maxLength": 32 },
+        "creatorAvatarUrl": { "type": "string", "maxLength": 512 },
+        "creatorVerified": { "type": "boolean" },
+        "text": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "likesCount": { "type": "number" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["creatorId", "creatorName", "creatorHandle", "creatorMonogram", "creatorAccent", "creatorVerified", "text", "likesCount", "visibility", "createdAt", "updatedAt"]
+    },
+    "DmThread": {
+      "title": "DmThread",
+      "description": "Direct message thread strictly between 2 participants.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "array" },
+        "lastMessageText": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessageText", "createdAt", "updatedAt"]
+    },
+    "DmMessage": {
+      "title": "DmMessage",
+      "description": "Message inside a DM thread.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "sharedPostId": { "type": "string", "maxLength": 128 },
+        "storyHeadline": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "text", "createdAt"]
+    },
+    "PaymentOrder": {
+      "title": "PaymentOrder",
+      "description": "Masked top-up or creator payout order record owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["topup", "payout"] },
+        "method": { "type": "string", "enum": ["meeza", "etisalat_cash", "instapay", "visa_card"] },
+        "amountCoins": { "type": "number" },
+        "amountEgp": { "type": "number" },
+        "maskedTarget": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "receiptRef": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "idempotencyKey": { "type": "string", "maxLength": 80 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_review",
+            "pending_payout",
+            "pending",
+            "approved",
+            "paid",
+            "rejected",
+            "completed",
+            "processing",
+            "pending_redirect"
+          ]
+        },
+        "auditLog": { "type": "array" },
+        "disbursementRef": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "kind", "method", "amountCoins", "amountEgp", "maskedTarget", "referenceCode", "status", "createdAt"]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User-submitted safety or moderation report synced for admin review.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["post", "comment", "message", "live", "user"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetLabel": { "type": "string", "maxLength": 240 },
+        "targetUserId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetUserName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "category": {
+          "type": "string",
+          "enum": ["nudity_sexual", "profanity_abuse", "weapons_drugs", "fraud_impersonation", "islam_insult", "respectful_opinion"]
+        },
+        "note": { "type": "string", "maxLength": 400 },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["pending", "action_taken", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "targetLabel", "targetUserId", "targetUserName", "category", "note", "reporterId", "status", "createdAt", "updatedAt"]
+    },
+    "ModerationRecord": {
+      "title": "ModerationRecord",
+      "description": "User violation strikes and ban state readable only by the user and admins.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "handle": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "strikeCount": { "type": "number" },
+        "violationCount": { "type": "number" },
+        "banUntil": { "type": "string", "maxLength": 40 },
+        "banReason": { "type": "string", "maxLength": 240 },
+        "isIslamicInsultBan": { "type": "boolean" },
+        "history": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userName", "handle", "strikeCount", "violationCount", "isIslamicInsultBan", "history", "updatedAt"]
+    },
+    "UserSafetyPrefs": {
+      "title": "UserSafetyPrefs",
+      "description": "Owner-only blocked/muted user IDs and terms acceptance timestamp.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "blockedUserIds": { "type": "array" },
+        "mutedUserIds": { "type": "array" },
+        "acceptedTermsAtIso": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "blockedUserIds", "mutedUserIds", "updatedAt"]
+    },
+    "ReliefOrg": {
+      "title": "ReliefOrg",
+      "description": "Admin-managed official relief organization in the Gaza initiative whitelist (0% fee).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "officialUrl": { "type": "string", "minLength": 10, "maxLength": 300, "pattern": "^https://.*" },
+        "enabled": { "type": "boolean" },
+        "verifiedByAdmin": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "description", "officialUrl", "enabled", "verifiedByAdmin", "visibility", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PublicUser" },
+      "description": "Public creator profiles indexed by UID."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PrivateWallet" },
+      "description": "Owner-only wallet and 70/30 net earnings."
+    },
+    "/users/{userId}/safetyPrefs/{docId}": {
+      "schema": { "$ref": "#/entities/UserSafetyPrefs" },
+      "description": "Owner-only blocked/muted lists and terms acceptance."
+    },
+    "/users/{userId}/following/{targetUid}": {
+      "schema": { "$ref": "#/entities/FollowEdge" },
+      "description": "Owner-only follow relationship edges."
+    },
+    "/users/{userId}/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/UserCollection" },
+      "description": "Owner-only saved bookmark folders."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/UserNotification" },
+      "description": "User activity notifications."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/ReelPost" },
+      "description": "Public reels feed."
+    },
+    "/posts/{postId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/PostComment" },
+      "description": "Comments under a public reel."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "Public 24h stories strip."
+    },
+    "/liveRooms/{roomId}": {
+      "schema": { "$ref": "#/entities/LiveRoom" },
+      "description": "Public live broadcasts and PK battles."
+    },
+    "/liveRooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/LiveRoomMessage" },
+      "description": "Live chat and gift alerts inside a live room."
+    },
+    "/liveRooms/{roomId}/supporters/{supporterId}": {
+      "schema": { "$ref": "#/entities/LiveSupporter" },
+      "description": "Public per-supporter totals powering the live Top 3 leaderboard."
+    },
+    "/clubPosts/{clubPostId}": {
+      "schema": { "$ref": "#/entities/ClubPost" },
+      "description": "Creator club posts and community polls."
+    },
+    "/dmThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/DmThread" },
+      "description": "Private 1-on-1 direct message threads."
+    },
+    "/dmThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DmMessage" },
+      "description": "Private direct messages inside a thread."
+    },
+    "/paymentOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/PaymentOrder" },
+      "description": "Masked top-up and creator withdrawal orders."
+    },
+    "/safetyReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Submitted safety reports accessible to reporter and admins."
+    },
+    "/moderationRecords/{userId}": {
+      "schema": { "$ref": "#/entities/ModerationRecord" },
+      "description": "Per-user strike and ban state readable by owner and admins."
+    },
+    "/reliefWhitelist/{orgId}": {
+      "schema": { "$ref": "#/entities/ReliefOrg" },
+      "description": "Official admin-managed Palestine & Gaza relief channels."
+    }
+  }
+}
