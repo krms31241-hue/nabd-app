@@ -1,7 +1,21 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { AccessToken } from 'livekit-server-sdk';
 
-export default async function handler(req: VercelRequest, res: VercelResponse) {
+interface ApiRequest {
+  method?: string;
+  body?: {
+    roomName?: string;
+    identity?: string;
+    role?: 'host' | 'viewer' | string;
+  };
+}
+
+interface ApiResponse {
+  status: (code: number) => {
+    json: (payload: unknown) => void;
+  };
+}
+
+export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

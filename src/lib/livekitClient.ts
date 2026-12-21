@@ -3,7 +3,6 @@ import {
   RoomEvent,
   Track,
   type RemoteParticipant,
-  type RemotePublication,
   type RemoteTrack,
   type RemoteTrackPublication,
 } from 'livekit-client';
@@ -77,7 +76,7 @@ export async function connectLiveRoom(params: {
     RoomEvent.TrackUnsubscribed,
     (
       track: RemoteTrack,
-      _publication: RemotePublication | RemoteTrackPublication,
+      _publication: RemoteTrackPublication,
       participant: RemoteParticipant,
     ) => {
       track.detach().forEach((el) => el.remove());
