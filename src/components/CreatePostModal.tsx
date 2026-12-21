@@ -461,7 +461,7 @@ export function CreatePostModal({
       aria-label="استوديو إنشاء ومونتاج المقطع"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
     >
-      <div className="flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#14161D] shadow-2xl">
+      <div className="flex  w-full max-w-4xl flex-col  rounded-3xl border border-white/10 bg-[#14161D] shadow-2xl w-full max-w-2xl max-h-[92dvh] overflow-y-auto overflow-x-hidden mx-auto">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
           <div className="flex items-center gap-2.5">
             <Film className="h-5 w-5 text-[#FF2D55]" />
@@ -1009,7 +1009,7 @@ export function CreatePostModal({
         }}
       />
         {studioTab === 'live' && (
-          <div className="mb-3 rounded-2xl border border-white/15 bg-[#12141C] p-4 space-y-3.5">
+          <div dir="rtl" className="mb-3 w-full rounded-2xl border border-white/15 bg-[#12141C] p-4 space-y-3.5">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-white">إعداد بث LIVE</span>
               <span className="rounded-full bg-[#FF2D55]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF2D55]">
@@ -1017,25 +1017,25 @@ export function CreatePostModal({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
               <button
                 type="button"
                 onClick={() => setLiveMode('camera')}
-                className={`rounded-xl border px-2 py-2 font-semibold ${liveMode === 'camera' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
+                className={`rounded-xl border px-2.5 py-2 font-semibold leading-snug text-center ${liveMode === 'camera' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
               >
                 الكاميرا الخاصة بالجهاز
               </button>
               <button
                 type="button"
                 onClick={() => setLiveMode('gaming')}
-                className={`rounded-xl border px-2 py-2 font-semibold ${liveMode === 'gaming' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
+                className={`rounded-xl border px-2.5 py-2 font-semibold leading-snug text-center ${liveMode === 'gaming' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
               >
                 ألعاب الهاتف المحمول
               </button>
               <button
                 type="button"
                 onClick={() => setLiveMode('audio')}
-                className={`rounded-xl border px-2 py-2 font-semibold ${liveMode === 'audio' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
+                className={`rounded-xl border px-2.5 py-2 font-semibold leading-snug text-center ${liveMode === 'audio' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
               >
                 دردشة صوتية
               </button>
@@ -1093,7 +1093,7 @@ export function CreatePostModal({
 
         <div
           data-testid="tiktok-studio-switcher"
-          className="sticky bottom-0 z-30 flex items-center justify-center gap-6 border-t border-white/10 bg-[#0B0C10]/95 px-4 py-2.5 backdrop-blur-md"
+          dir="rtl" className="sticky bottom-0 z-30 flex w-full shrink-0 items-center justify-around border-t border-white/10 bg-[#0B0C10]/95 px-4 py-3 backdrop-blur-md"
         >
           <button
             type="button"
