@@ -1008,118 +1008,209 @@ export function CreatePostModal({
           setMuteCamera(mix.muteCamera);
         }}
       />
-        {studioTab === 'live' && (
-          <div dir="rtl" className="mb-3 w-full rounded-2xl border border-white/15 bg-[#12141C] p-4 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-white">إعداد بث LIVE</span>
-              <span className="rounded-full bg-[#FF2D55]/20 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF2D55]">
-                {liveMode === 'camera' ? 'الكاميرا الخاصة بالجهاز' : liveMode === 'gaming' ? 'ألعاب الهاتف المحمول' : 'دردشة صوتية'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+        {studioTab !== 'create' && (
+          <div
+            dir="rtl"
+            className="fixed inset-0 z-50 flex flex-col justify-between bg-[#06070A] text-white select-none"
+          >
+            {/* Top Bar */}
+            <div className="flex items-center justify-between px-4 pt-4 pb-2">
               <button
                 type="button"
-                onClick={() => setLiveMode('camera')}
-                className={`rounded-xl border px-2.5 py-2 font-semibold leading-snug text-center ${liveMode === 'camera' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
+                onClick={onClose}
+                aria-label="إغلاق"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-lg text-white"
               >
-                الكاميرا الخاصة بالجهاز
+                ✕
               </button>
+              <div className="rounded-full bg-black/60 px-3 py-1 text-xs font-semibold text-amber-300 border border-white/10">
+                {studioTab === 'live' ? 'استوديو LIVE' : 'كاميرا نبض'}
+              </div>
               <button
                 type="button"
-                onClick={() => setLiveMode('gaming')}
-                className={`rounded-xl border px-2.5 py-2 font-semibold leading-snug text-center ${liveMode === 'gaming' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
+                onClick={() => setStudioTab('create')}
+                className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white"
               >
-                ألعاب الهاتف المحمول
-              </button>
-              <button
-                type="button"
-                onClick={() => setLiveMode('audio')}
-                className={`rounded-xl border px-2.5 py-2 font-semibold leading-snug text-center ${liveMode === 'audio' ? 'border-[#FF2D55] bg-[#FF2D55]/15 text-white' : 'border-white/10 bg-white/5 text-slate-300'}`}
-              >
-                دردشة صوتية
+                الإبداع
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <input
-                type="text"
-                value={liveTitle}
-                onChange={(e) => setLiveTitle(e.target.value)}
-                placeholder="عنوان البث (مثال: ادعموني من فضلكم)"
-                className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#FF2D55]"
-              />
-              {liveMode === 'gaming' ? (
-                <input
-                  type="text"
-                  value={liveGame}
-                  onChange={(e) => setLiveGame(e.target.value)}
-                  placeholder="اسم اللعبة"
-                  className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#FF2D55]"
+            {/* Center Stage */}
+            {studioTab === 'live' ? (
+              <div className="relative flex flex-1 flex-col justify-end overflow-hidden px-4 pb-3">
+                <div
+                  className="pointer-events-none absolute inset-0 opacity-70"
+                  style={{
+                    background:
+                      liveMode === 'gaming'
+                        ? 'radial-gradient(circle at 50% 35%, rgba(255,45,85,0.22), rgba(9,12,20,0.96) 70%)'
+                        : liveMode === 'audio'
+                          ? 'radial-gradient(circle at 50% 30%, rgba(56,189,248,0.18), rgba(8,10,16,0.98) 72%)'
+                          : 'radial-gradient(circle at 50% 30%, rgba(16,185,129,0.22), rgba(7,15,18,0.96) 72%)',
+                  }}
                 />
-              ) : (
-                <input
-                  type="text"
-                  value={liveGoal}
-                  onChange={(e) => setLiveGoal(e.target.value)}
-                  placeholder="هدف البث"
-                  className="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-white outline-none focus:border-[#FF2D55]"
-                />
-              )}
-            </div>
 
-            {liveNotice && <p className="text-xs text-amber-300">{liveNotice}</p>}
+                {/* Audio room avatars grid when audio mode */}
+                {liveMode === 'audio' && (
+                  <div className="relative z-10 mb-auto mt-8 grid grid-cols-3 gap-4 px-4">
+                    {Array.from({ length: 9 }).map((_, idx) => (
+                      <div key={idx} className="flex flex-col items-center gap-1">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 border border-white/10 text-xs text-white/60">
+                          {idx === 2 ? (currentUserName || 'Host').slice(0, 2) : '••'}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
-            <button
-              type="button"
-              onClick={() => {
-                if (!onStartLive) {
-                  setLiveNotice('تعذر بدء البث المباشر من هذا الوضع.');
-                  return;
-                }
-                onStartLive({
-                  mode: liveMode,
-                  title: liveTitle.trim() || 'بث مباشر',
-                  gameTitle: liveMode === 'gaming' ? (liveGame.trim() || 'Mobile Game') : undefined,
-                  audioTopic: liveMode === 'audio' ? (liveGoal.trim() || 'دردشة صوتية') : undefined,
-                });
-              }}
-              className="w-full rounded-2xl bg-[#FF2D55] py-3 text-sm font-bold text-white shadow-lg transition hover:brightness-110 active:scale-[0.99]"
+                {/* Quick Tools Grid (matching TikTok reference) */}
+                <div className="relative z-10 mb-4 grid grid-cols-5 gap-2 text-center text-[11px] text-slate-200">
+                  <button type="button" onClick={() => setLiveMode('camera')} className="flex flex-col items-center gap-1 py-1">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50">↻</span>
+                    <span>قلب</span>
+                  </button>
+                  <button type="button" onClick={() => setStudioTab('camera')} className="flex flex-col items-center gap-1 py-1">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50">✦</span>
+                    <span>المؤثرات</span>
+                  </button>
+                  <button type="button" onClick={() => setLiveNotice('تم تفعيل وضع التجميل التلقائي.')} className="flex flex-col items-center gap-1 py-1">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50">✎</span>
+                    <span>تجميل</span>
+                  </button>
+                  <button type="button" onClick={() => setLiveNotice('مشاركة الشاشة متاحة من داخل الغرفة.')} className="flex flex-col items-center gap-1 py-1">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50">⤴</span>
+                    <span>مشاركة</span>
+                  </button>
+                  <button type="button" onClick={() => setLiveNotice('إعدادات البث جاهزة.')} className="flex flex-col items-center gap-1 py-1">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-black/50">⚙</span>
+                    <span>الإعدادات</span>
+                  </button>
+                </div>
+
+                {/* Title & Goal/Game Box */}
+                <div className="relative z-10 mb-3 rounded-2xl bg-black/55 p-3 backdrop-blur-md border border-white/10 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={liveTitle}
+                      onChange={(e) => setLiveTitle(e.target.value)}
+                      placeholder="ادعموني من فضلكم"
+                      className="flex-1 bg-transparent text-sm font-bold text-white outline-none"
+                    />
+                    <span className="rounded-lg bg-white/10 px-2.5 py-1 text-[11px] text-slate-200">
+                      {liveMode === 'gaming' ? liveGame : liveGoal}
+                    </span>
+                  </div>
+                  {liveNotice && <p className="text-[11px] text-amber-300">{liveNotice}</p>}
+                </div>
+
+                {/* Primary Red Go LIVE CTA */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!onStartLive) {
+                      setLiveNotice('تعذر بدء البث المباشر من هذا الوضع.');
+                      return;
+                    }
+                    onStartLive({
+                      mode: liveMode,
+                      title: liveTitle.trim() || 'بث مباشر',
+                      gameTitle: liveMode === 'gaming' ? (liveGame.trim() || 'Mobile Game') : undefined,
+                      audioTopic: liveMode === 'audio' ? (liveGoal.trim() || 'دردشة صوتية') : undefined,
+                    });
+                  }}
+                  className="relative z-10 mb-3 w-full rounded-full bg-[#FF2D55] py-3.5 text-base font-extrabold text-white shadow-lg active:scale-[0.99]"
+                >
+                  بدء LIVE
+                </button>
+
+                {/* Horizontal Live Modes Strip */}
+                <div className="relative z-10 flex items-center justify-center gap-5 overflow-x-auto pb-1 text-xs whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => setLiveMode('audio')}
+                    className={liveMode === 'audio' ? 'font-bold text-white' : 'text-white/60'}
+                  >
+                    دردشة صوتية
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLiveMode('camera')}
+                    className={liveMode === 'camera' ? 'font-bold text-white' : 'text-white/60'}
+                  >
+                    الكاميرا الخاصة بالجهاز
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLiveMode('gaming')}
+                    className={liveMode === 'gaming' ? 'font-bold text-white' : 'text-white/60'}
+                  >
+                    ألعاب الهاتف المحمول
+                  </button>
+                </div>
+              </div>
+            ) : (
+              /* Camera Tab (matching TikTok capture screen) */
+              <div className="relative flex flex-1 flex-col justify-end overflow-hidden px-4 pb-3">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-zinc-700/40 via-zinc-900/70 to-black" />
+
+                <div className="relative z-10 mb-auto mt-4 flex flex-col items-end gap-3 text-[11px] text-white">
+                  <button type="button" onClick={() => setIsSoundLibraryOpen(true)} className="rounded-full bg-black/50 px-3 py-1.5">
+                    ♪ إضافة صوت
+                  </button>
+                  <button type="button" onClick={() => setStudioTab('create')} className="rounded-full bg-black/50 px-3 py-1.5">
+                    فلاتر ومونتاج
+                  </button>
+                </div>
+
+                <div className="relative z-10 mb-3 flex items-center justify-center gap-4 text-xs font-semibold text-white/75">
+                  <span>نص</span>
+                  <span>صورة</span>
+                  <span>15 ث</span>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-black">60 ث</span>
+                  <span>10 د</span>
+                </div>
+
+                <div className="relative z-10 mb-3 flex items-center justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setStudioTab('create')}
+                    aria-label="بدء التصوير أو الانتقال للمونتاج"
+                    className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white/80 bg-[#FF2D55] shadow-xl active:scale-95"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Switcher: LIVE | الكاميرا | الإبداع */}
+            <div
+              data-testid="tiktok-studio-switcher"
+              className="flex w-full items-center justify-center gap-8 border-t border-white/10 bg-black px-4 py-3 text-sm font-bold"
             >
-              بدء LIVE
-            </button>
+              <button
+                type="button"
+                onClick={() => setStudioTab('live')}
+                className={studioTab === 'live' ? 'text-white underline underline-offset-8 decoration-[#FF2D55]' : 'text-white/60'}
+              >
+                LIVE
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioTab('camera')}
+                className={studioTab === 'camera' ? 'text-white underline underline-offset-8 decoration-[#FF2D55]' : 'text-white/60'}
+              >
+                الكاميرا
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioTab('create')}
+                className={studioTab === 'create' ? 'text-white underline underline-offset-8 decoration-[#FF2D55]' : 'text-white/60'}
+              >
+                الإبداع
+              </button>
+            </div>
           </div>
         )}
-
-        <div
-          data-testid="tiktok-studio-switcher"
-          dir="rtl" className="sticky bottom-0 z-30 flex w-full shrink-0 items-center justify-around border-t border-white/10 bg-[#0B0C10]/95 px-4 py-3 backdrop-blur-md"
-        >
-          <button
-            type="button"
-            onClick={() => setStudioTab('live')}
-            className={`text-xs font-bold tracking-wide transition ${studioTab === 'live' ? 'text-[#FF2D55]' : 'text-slate-300 hover:text-white'}`}
-          >
-            LIVE
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStudioTab('camera');
-              
-            }}
-            className={`text-xs font-bold transition ${studioTab === 'camera' ? 'text-[#FF2D55]' : 'text-slate-300 hover:text-white'}`}
-          >
-            الكاميرا
-          </button>
-          <button
-            type="button"
-            onClick={() => setStudioTab('create')}
-            className={`text-xs font-bold transition ${studioTab === 'create' ? 'text-[#FF2D55]' : 'text-slate-300 hover:text-white'}`}
-          >
-            الإبداع
-          </button>
-        </div>
 
     </div>
   );
