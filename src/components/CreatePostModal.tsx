@@ -220,7 +220,7 @@ export function CreatePostModal({
     };
   }, [isOpen, cameraStream, arLens]);
 
-  const [studioTab, setStudioTab] = useState<'live' | 'camera' | 'create'>('create');
+  const [studioTab, setStudioTab] = useState<'live' | 'camera' | 'create'>('live');
   const [liveMode, setLiveMode] = useState<'camera' | 'gaming' | 'audio'>('camera');
   const [liveTitle, setLiveTitle] = useState('ادعموني من فضلكم');
   const [liveGame, setLiveGame] = useState('Call of Duty: Mobile');
