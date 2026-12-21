@@ -641,7 +641,7 @@ export function ReelPlayer({
 
         {/* Bottom Creator & Caption Overlay */}
         {!clearMode && (
-          <div className="absolute bottom-7 left-16 right-4 lg:left-4 z-20 space-y-2">
+          <div className="absolute bottom-9 left-16 right-4 lg:left-4 z-20 space-y-2">
             {post.duetCreatorHandle && (
               <p className="text-xs font-semibold text-amber-300">
                 رد دويتو على <bdi dir="ltr">@{post.duetCreatorHandle}</bdi>
@@ -754,7 +754,7 @@ export function ReelPlayer({
 
         {/* Mobile Floating Action Rail inside frame */}
         {!clearMode && (
-          <div className="lg:hidden absolute bottom-7 left-2.5 z-20 flex flex-col items-center gap-1.5 sm:gap-2">
+          <div className="lg:hidden absolute bottom-9 left-2.5 z-20 flex flex-col items-center gap-1.5 sm:gap-2">
             <ActionRailButtons
               post={post}
               creator={creator}
